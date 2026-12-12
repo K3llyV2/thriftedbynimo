@@ -18,15 +18,24 @@ npm run build    # production build into dist/
 
 ## What's inside
 
-- **Home** — editorial hero, shop-by-category, brand marquee
-- **Shop** — category tabs + brand/size filters + sorting + search
-- **Quick view** — size picker, quantity, delivery/returns accordions
-  (opens from any product card; one-size items add straight to bag)
+A multi-page shop (hash routing — works on any static host):
+
+- **Home** — Sézane-style landing: *Gift Guide* mosaic that rotates through
+  the live catalogue, a *Hottest in stock* panel cycling best-sellers,
+  a 5×2 category mosaic, three edit tiles (New In / Best Sellers /
+  Gift Guide), then a full-width *Our Story* banner
+- **Shop** (`#/shop`) — sidebar filters (category, brand, size, search),
+  sorting, plus preset views: New In, Best Sellers, and a Gift Guide
+  with price-band chips
+- **Product pages** (`#/product/:id`) — full details, size/quantity,
+  Buy now, trust accordions, “You may also like”
+- **Quick view** — Sézane-style pop-in from any card (`Choose size +`)
 - **Bag** — slide-out drawer, quantities, free-delivery progress bar
   (free over KSh 5,000), saved to the browser
-- **Checkout** — name / phone / town + M-Pesa / Card / Pay-on-delivery,
-  order confirmation (demo — wire to a payment provider to go live)
-- **Wishlist**, newsletter signup, mobile menu — all persistent locally
+- **Checkout page** (`#/checkout`) — name / phone / town, M-Pesa / Card /
+  Pay-on-delivery, order summary + confirmation (demo — wire to a
+  payment provider to go live)
+- **Our Story** (`#/story`), **Wishlist** (`#/wishlist`) — all persistent locally
 
 ## Making it yours
 
