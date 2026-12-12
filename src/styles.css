@@ -631,3 +631,10 @@ h1 em, .logo em, .footer-logo em { font-style: italic; color: var(--pink-deep); 
   .shop-grid { grid-template-columns: repeat(2, 1fr); }
   .footer-cols-sez { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* V1 header: logo dead-centre on every viewport */
+.header { grid-template-columns: 1fr auto 1fr; }
+.header .logo { justify-self: center; text-align: center; }
+@media (max-width: 820px) {
+  .header { grid-template-columns: 1fr auto 1fr; }
+}

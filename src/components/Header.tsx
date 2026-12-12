@@ -7,11 +7,10 @@ interface Props {
   onCart: () => void;
 }
 
+/* V1 header: nav left, "Thrifted by Nimo" wordmark centred, actions right —
+   kept on every page. */
 const NAV: { label: string; to: string }[] = [
-  { label: 'Shop', to: '/shop' },
   { label: 'New In', to: '/shop?view=new' },
-  { label: 'Gift Guide', to: '/shop?view=gift' },
-  { label: 'Best Sellers', to: '/shop?view=best' },
   { label: 'Shoes', to: '/shop?cat=Shoes' },
   { label: 'Clothing', to: '/shop?cat=Clothing' },
   { label: 'Bags', to: '/shop?cat=Bags' },
@@ -33,13 +32,15 @@ export default function Header({ cartCount, wishCount, onCart }: Props) {
   return (
     <>
       <div className="topbar">✦ New drops every Friday ✦ Free delivery in town on orders over KSh 5,000 ✦</div>
-      <header className="header header-v2">
-        <a className="logo logo-v2" href="#/" onClick={(e) => { e.preventDefault(); go('/'); }}>Thrifted <em>by</em> Nimo</a>
-        <nav className={`main-nav main-nav-v2 ${menuOpen ? 'open' : ''}`}>
+      <header className="header">
+        <nav className={`main-nav ${menuOpen ? 'open' : ''}`}>
           {NAV.map((n) => (
             <a key={n.label} href={'#' + n.to} onClick={(e) => { e.preventDefault(); navTo(n.to); }}>{n.label}</a>
           ))}
         </nav>
+        <a className="logo" href="#/" onClick={(e) => { e.preventDefault(); setMenuOpen(false); go('/'); }}>
+          Thrifted <em>by</em> Nimo
+        </a>
         <div className="header-actions">
           <button className="icon-btn" onClick={() => setSearchOpen(!searchOpen)} aria-label="Search">⌕</button>
           <button className="icon-btn" onClick={() => go('/wishlist')} aria-label="Wishlist">
@@ -48,7 +49,7 @@ export default function Header({ cartCount, wishCount, onCart }: Props) {
           <button className="icon-btn" onClick={onCart} aria-label="Bag">
             👜{cartCount > 0 && <span className="count-dot">{cartCount}</span>}
           </button>
-          <button className="icon-btn burger burger-v2" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menu">☰</button>
+          <button className="icon-btn burger" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menu">☰</button>
         </div>
       </header>
       {searchOpen && (

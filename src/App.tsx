@@ -82,7 +82,7 @@ export default function App() {
     <div className="site">
       <Header cartCount={cartCount} wishCount={wishlist.length} onCart={() => setCartOpen(true)} />
 
-      {route.name === 'home' && <Home />}
+      {route.name === 'home' && <Home actions={actions} />}
       {route.name === 'shop' && <Shop key={route.raw} params={route.params} actions={actions} />}
       {route.name === 'product' && (
         <ProductPage

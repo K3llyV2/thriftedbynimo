@@ -1,120 +1,152 @@
-import { useEffect, useState } from 'react';
-import { PRODUCTS, money, STORY_IMAGE, type Product } from '../data/products';
+import { PRODUCTS, HERO_IMAGE, STORY_IMAGE, CATEGORY_IMAGES, BRANDS, type Category } from '../data/products';
+import type { ShopActions } from '../lib/types';
+import ProductCard from '../components/ProductCard';
 import { go } from '../lib/router';
 
-/** Rotating index hook for the changing catalogue pictures. */
-function useRotate(count: number, ms = 3500, offset = 0) {
-  const [i, setI] = useState(offset % Math.max(count, 1));
-  const [manual, setManual] = useState(0);
-  useEffect(() => {
-    if (count <= 1) return;
-    const t = setInterval(() => setI((v) => (v + 1) % count), ms);
-    return () => clearInterval(t);
-  }, [count, ms, manual]);
-  const jump = (n: number) => { setI(((n % count) + count) % count); setManual((m) => m + 1); };
-  return [i, jump] as const;
-}
-
-const catalogue = PRODUCTS.map((p) => p.image);
-const hottest: Product[] = PRODUCTS.filter((p) => p.bestSeller);
-
-interface CatTile { label: string; img: string; to: string; }
-const CAT_TILES: CatTile[] = [
-  { label: 'Heels', img: 'images/heels-pink.jpg', to: '/shop?cat=Shoes&q=heels' },
-  { label: 'Sneakers', img: 'images/sneakers.jpg', to: '/shop?cat=Shoes&q=sneaker' },
-  { label: 'Dresses', img: 'images/dress-pink.jpg', to: '/shop?cat=Clothing&q=dress' },
-  { label: 'Knitwear', img: 'images/knit.jpg', to: '/shop?cat=Clothing&q=knit' },
-  { label: 'Denim', img: 'images/denim.jpg', to: '/shop?cat=Clothing&q=denim' },
-  { label: 'Totes', img: 'images/bag.jpg', to: '/shop?cat=Bags&q=tote' },
-  { label: 'Bags', img: 'images/bag-pink.jpg', to: '/shop?cat=Bags' },
-  { label: 'Skirts', img: 'images/skirt.jpg', to: '/shop?cat=Clothing&q=skirt' },
-  { label: 'Boots', img: 'images/boots.jpg', to: '/shop?cat=Shoes&q=boot' },
-  { label: 'Accessories', img: 'images/sunglasses.jpg', to: '/shop?cat=Accessories' },
-];
-
-function MosaicTile({ offset, interval }: { offset: number; interval: number }) {
-  const [idx] = useRotate(catalogue.length, interval, offset);
-  return (
-    <div className="mosaic-tile">
-      {catalogue.map((src, i) => (
-        <img key={src + i} src={src} alt="" loading={i === idx ? 'eager' : 'lazy'}
-          className={i === idx ? 'show' : ''} />
-      ))}
-    </div>
-  );
-}
-
-export default function Home() {
-  const [hotIdx, jumpHot] = useRotate(hottest.length, 4200, 0);
-  const hot = hottest[hotIdx % hottest.length];
+/**
+ * Landing page — restored to the first version (the one the client loved):
+ * editorial hero · brand marquee · shop by category · shop the drop ·
+ * shop by brand · how it works · Nimo's story · reviews.
+ * (Other pages — Shop, Product, Story, Checkout, Wishlist — unchanged.)
+ */
+export default function Home({ actions }: { actions: ShopActions }) {
+  const preview = [
+    ...PRODUCTS.filter((p) => p.bestSeller),
+    ...PRODUCTS.filter((p) => p.isNew && !p.bestSeller),
+  ].slice(0, 8);
 
   return (
-    <main>
-      {/* ===== Sézane-style hero: Gift Guide mosaic + Hottest in stock ===== */}
-      <section className="sez-hero">
-        <div className="gift-mosaic" onClick={() => go('/shop?view=gift')} role="button" aria-label="Gift guide — shop gifts">
-          <MosaicTile offset={0} interval={3400} />
-          <MosaicTile offset={3} interval={4100} />
-          <MosaicTile offset={6} interval={3000} />
-          <MosaicTile offset={9} interval={4600} />
-          <MosaicTile offset={2} interval={3800} />
-          <div className="hero-tile-label">
-            <span className="hero-tile-title">Gift Guide</span>
-            <span className="hero-tile-sub">thoughtful pieces from the current drop ♡</span>
+    <main id="top">
+      {/* ---------- hero (v1) ---------- */}
+      <section className="hero">
+        <div className="hero-copy">
+          <p className="eyebrow">Pre-loved ✦ Premium ✦ Pink</p>
+          <h1>Thrifted finds,<br /><em>elevated.</em></h1>
+          <p className="hero-sub">
+            Hand-picked shoes, clothes and bags from SHEIN, Prada and beloved labels —
+            checked, cleaned and styled by Nimo, at prices that make sense.
+          </p>
+          <div className="hero-ctas">
+            <button className="btn btn-dark" onClick={() => go('/shop?view=new')}>Shop new in ✦</button>
+            <button className="btn btn-outline" onClick={() => go('/shop?cat=Shoes')}>Shop shoes</button>
+          </div>
+          <div className="hero-notes">
+            <span>♡ Quality-checked</span><span>↩ Easy exchanges</span><span>✦ New every Friday</span>
           </div>
         </div>
+        <div className="hero-media">
+          <img src={HERO_IMAGE} alt="Curated thrifted fashion finds by Nimo" />
+          <div className="hero-card">
+            <strong>This week's drop</strong>
+            <span>12 new pieces · from KSh 900</span>
+            <button onClick={() => go('/shop?view=new')}>See them →</button>
+          </div>
+          <div className="hero-sticker">from<br />KSh 900 ✦</div>
+        </div>
+      </section>
 
-        <div className="hot-panel">
-          {hottest.map((p, i) => (
-            <img key={p.id} src={p.image} alt={p.name} className={i === hotIdx ? 'show' : ''} loading="lazy" />
+      {/* ---------- brand marquee (v1) ---------- */}
+      <div className="marquee" aria-hidden>
+        <div className="marquee-track">
+          {[...Array(2)].map((_, i) => (
+            <span key={i}>SHEIN ✦ PRADA ✦ ZARA ✦ MANGO ✦ MIXED LABELS ✦ THRIFTED GEMS ✦&nbsp;</span>
           ))}
-          <div className="hot-label">
-            <span className="eyebrow eyebrow-light">Hottest in stock</span>
-            <h2>{hot.name}</h2>
-            <p>{hot.brand} · {money(hot.price)}{hot.compareAt && <s> {money(hot.compareAt)}</s>}</p>
-            <button className="btn btn-light" onClick={() => go('/product/' + hot.id)}>Shop now →</button>
-          </div>
-          <div className="hot-dots">
-            {hottest.map((p, i) => (
-              <button key={p.id} className={i === hotIdx ? 'active' : ''} onClick={() => jumpHot(i)} aria-label={'Show ' + p.name} />
-            ))}
-          </div>
+        </div>
+      </div>
+
+      {/* ---------- shop by category (v1) ---------- */}
+      <section className="section">
+        <div className="section-head">
+          <div><p className="eyebrow">Start here</p><h2>Shop by category</h2></div>
+          <button className="text-link" onClick={() => go('/shop')}>Shop everything →</button>
+        </div>
+        <div className="cat-grid">
+          {(Object.keys(CATEGORY_IMAGES) as Category[]).map((cat) => (
+            <button key={cat} className="cat-card" onClick={() => go('/shop?cat=' + cat)}>
+              <img src={CATEGORY_IMAGES[cat]} alt={cat} loading="lazy" />
+              <span className="cat-label">{cat} <small>· {PRODUCTS.filter((p) => p.category === cat).length} pieces</small></span>
+            </button>
+          ))}
         </div>
       </section>
 
-      {/* ===== Categories mosaic (Sézane 5 × 2) ===== */}
-      <section className="cat-mosaic" aria-label="Shop by category">
-        {CAT_TILES.map((t) => (
-          <button key={t.label} className="cat-tile" onClick={() => go(t.to)}>
-            <img src={t.img} alt={t.label} loading="lazy" />
-            <span>{t.label}</span>
-          </button>
-        ))}
+      {/* ---------- shop the drop preview (v1 grid, now links into the shop) ---------- */}
+      <section className="section shop-section">
+        <div className="section-head">
+          <div><p className="eyebrow">Curated by Nimo</p><h2>Shop the drop</h2></div>
+          <button className="text-link" onClick={() => go('/shop')}>Shop everything →</button>
+        </div>
+        <div className="product-grid">
+          {preview.map((p) => (
+            <ProductCard key={p.id} p={p} wished={actions.wishlist.includes(p.id)}
+              onWish={actions.toggleWish}
+              onQuick={(prod) => actions.openQuick(prod.id)}
+              onAdd={(prod) => (prod.sizes.length === 1 ? actions.addToCart(prod.id, prod.sizes[0]) : actions.openQuick(prod.id))} />
+          ))}
+        </div>
+        <div className="center-block" style={{ textAlign: 'center', marginTop: '2rem' }}>
+          <button className="btn btn-outline" onClick={() => go('/shop')}>See all pieces ✦</button>
+        </div>
       </section>
 
-      {/* ===== Three edits ===== */}
-      <section className="edits-row">
-        <button className="edit-tile" onClick={() => go('/shop?view=new')}>
-          <img src="images/heels-pink.jpg" alt="New in" loading="lazy" />
-          <span>New In ✦<small>fresh from Friday's drop</small></span>
-        </button>
-        <button className="edit-tile" onClick={() => go('/shop?view=best')}>
-          <img src="images/bag.jpg" alt="Best sellers" loading="lazy" />
-          <span>Best Sellers<small>the pieces girls re-order</small></span>
-        </button>
-        <button className="edit-tile" onClick={() => go('/shop?view=gift')}>
-          <img src="images/bag-pink.jpg" alt="Gift guide" loading="lazy" />
-          <span>Gift Guide<small>pretty things, ready to give</small></span>
-        </button>
+      {/* ---------- shop by brand (v1) ---------- */}
+      <section className="section brand-band">
+        <p className="eyebrow center">The labels you love</p>
+        <h2 className="center">Shop by brand</h2>
+        <div className="brand-pills">
+          {BRANDS.slice(1).map((b) => (
+            <button key={b} className="brand-pill" onClick={() => go('/shop?brand=' + encodeURIComponent(b))}>
+              {b}<small>{PRODUCTS.filter((p) => p.brand === b).length} pieces</small>
+            </button>
+          ))}
+        </div>
+        <p className="brand-note">Every designer piece is authenticated in person by Nimo — ask for photos on WhatsApp, anytime.</p>
       </section>
 
-      {/* ===== Our story banner ===== */}
-      <section className="story-banner">
-        <img src={STORY_IMAGE} alt="Inside Nimo's boutique rail" loading="lazy" />
-        <div className="story-banner-copy">
-          <h2>Our Story</h2>
-          <p>Every piece chosen, checked and cleaned like it's for me — discover how Thrifted by Nimo began.</p>
-          <button className="story-link" onClick={() => go('/story')}>Discover →</button>
+      {/* ---------- how it works (v1) ---------- */}
+      <section className="section how">
+        <p className="eyebrow center">Simple, always</p>
+        <h2 className="center">From scroll to doorstep in 3 steps</h2>
+        <div className="steps">
+          <div className="step"><span className="step-num">1</span><h3>Pick your piece</h3><p>Tap a size right on the card, or open it to see the details. Save ♡ anything you love.</p></div>
+          <div className="step"><span className="step-num">2</span><h3>Add to bag</h3><p>Your bag floats with you. Checkout is one short form — name, phone, town. Done.</p></div>
+          <div className="step"><span className="step-num">3</span><h3>Pay &amp; glow</h3><p>Pay with M-Pesa or card. We deliver fast, and exchanges are kind and easy.</p></div>
+        </div>
+      </section>
+
+      {/* ---------- story (v1) ---------- */}
+      <section className="section story">
+        <div className="story-media"><img src={STORY_IMAGE} alt="Nimo's curated rail of thrifted finds" loading="lazy" /></div>
+        <div className="story-copy">
+          <p className="eyebrow">Hi, I'm Nimo ♡</p>
+          <h2>Every piece, chosen<br />like it's for me.</h2>
+          <p>I hunt down the good stuff — the SHEIN finds everyone wants, the Prada pieces worth saving for, and the one-of-one thrifted gems — then I check, clean and style each one before it reaches you.</p>
+          <p>No surprise flaws. No mystery smells. Just beautiful clothes with a second life, at a price that lets you say yes more often.</p>
+          <ul className="ticks">
+            <li>✓ Inspected &amp; cleaned before listing</li>
+            <li>✓ Designer pieces authenticated in person</li>
+            <li>✓ Honest photos — what you see is what ships</li>
+          </ul>
+          <button className="btn btn-dark" onClick={() => go('/shop?view=new')}>Shop my picks →</button>
+        </div>
+      </section>
+
+      {/* ---------- reviews (v1) ---------- */}
+      <section className="section reviews">
+        <p className="eyebrow center">Word of mouth</p>
+        <h2 className="center">Girls are talking</h2>
+        <div className="review-grid">
+          {[
+            ['Wanjiku M.', 'Nairobi', 'The cardigan looked even better in person. Arrived clean, smelling lovely, perfectly packed. This is my new favourite shop.'],
+            ['Achieng O.', 'Kisumu', 'Ordered heels on Friday, wore them Saturday. Nimo sent me extra photos before I paid — who does that anymore?'],
+            ['Sarah N.', 'Mombasa', 'Finally a thrift shop that feels like a boutique. Exchanged a size with zero drama. 10/10.'],
+          ].map(([n, t, q]) => (
+            <figure key={n} className="review-card">
+              <div className="stars">★★★★★</div>
+              <blockquote>“{q}”</blockquote>
+              <figcaption>{n} · {t} <span>· verified buyer ✓</span></figcaption>
+            </figure>
+          ))}
         </div>
       </section>
     </main>
